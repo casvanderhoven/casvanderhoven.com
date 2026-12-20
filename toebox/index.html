@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toebox Scan: shoe sizes for wide feet</title>
+<meta name="description" content="Toebox Scan is an iPhone app that measures your feet and tells you which size and width of a shoe to order. Made for wide feet.">
+<link rel="canonical" href="https://casvanderhoven.com/toebox/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Toebox Scan">
+<meta property="og:description" content="Measure your feet with your iPhone. Paste a shoe from a webshop. Get the size and width to order.">
+<meta property="og:url" content="https://casvanderhoven.com/toebox/">
+<style>
+  :root {
+    --paper: #f1ede2;
+    --ink: #141414;
+    --red: #d62a1e;
+    --blue: #1d4f9c;
+    --yellow: #f2b90f;
+    --rule: 4px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #141414; --ink: #f1ede2; --blue: #3b76d1; }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: Futura, "Futura PT", "Century Gothic", "Avenir Next", Avenir, "Helvetica Neue", Arial, sans-serif;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    line-height: 1.5;
+  }
+
+  /* Left: text */
+  main {
+    padding: clamp(1.5rem, 5vw, 4rem);
+    border-right: var(--rule) solid var(--ink);
+    display: grid;
+    gap: clamp(2.5rem, 5vw, 4rem);
+    align-content: start;
+  }
+  .back {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    justify-self: start;
+    padding: 0.3rem 0.5rem;
+    margin-left: -0.5rem;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .back:hover, .back:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+
+  h1 {
+    font-size: clamp(2.75rem, 7.5vw, 7rem);
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    text-transform: lowercase;
+  }
+  h1 span { display: block; }
+  .lede { font-size: clamp(1.2rem, 2.1vw, 1.65rem); font-weight: 500; max-width: 30ch; margin-top: 1.5rem; }
+  .status {
+    display: inline-block;
+    margin-top: 1.5rem;
+    padding: 0.35rem 0.7rem;
+    background: var(--yellow);
+    color: #141414;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  h2 {
+    font-size: clamp(1.15rem, 2vw, 1.6rem);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: lowercase;
+    padding-bottom: 0.6rem;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  section p { max-width: 60ch; margin-top: 1rem; }
+  ol, ul { list-style: none; }
+  li {
+    display: grid;
+    grid-template-columns: 1.25rem 1fr;
+    gap: 1rem;
+    padding: 1rem 0.5rem;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  li b { display: block; font-size: 1.1rem; }
+  li p { margin-top: 0.2rem; max-width: 56ch; }
+  .num { font-weight: 700; font-size: 1.1rem; }
+  .mark { width: 1.1rem; height: 1.1rem; display: block; margin-top: 0.25rem; }
+  .square { background: var(--red); }
+  .circle { background: var(--blue); border-radius: 50%; }
+  .triangle { background: var(--yellow); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+  .half { background: var(--red); border-radius: 1.1rem 1.1rem 0 0; height: 0.55rem; margin-top: 0.55rem; }
+
+  a { color: inherit; }
+  footer { font-size: 0.9rem; opacity: 0.75; }
+
+  /* Right: composition, stays in view */
+  .art {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    display: grid;
+    grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+    overflow: hidden;
+  }
+  .art > div { position: relative; min-height: 0; overflow: hidden; }
+  .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .art .top { background: var(--blue); border-bottom: var(--rule) solid var(--ink); }
+  .art .bottom { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .art .bottom > div { position: relative; overflow: hidden; }
+  .art .bottom > :first-child { background: var(--paper); border-right: var(--rule) solid var(--ink); }
+  .art .bottom > :last-child { background: var(--yellow); }
+
+  /* The scan line moves over the foot. */
+  .scan { animation: scan 4.5s ease-in-out infinite alternate; }
+  @keyframes scan { from { transform: translateY(0); } to { transform: translateY(78px); } }
+
+  @media (max-width: 720px) {
+    body { grid-template-columns: 1fr; }
+    main { border-right: 0; order: 2; }
+    .art { order: 1; position: relative; height: 38svh; border-bottom: var(--rule) solid var(--ink); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .back, .scan { transition: none !important; animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <main>
+    <a class="back" href="/"><span aria-hidden="true">&larr;</span>cas van der hoven</a>
+
+    <header>
+      <h1><span>Toebox</span><span>Scan</span></h1>
+      <p class="lede">Measure your feet with your iPhone. Paste a shoe from a webshop. See which size and width to order.</p>
+      <p class="status">In TestFlight testing. Not in the App Store yet.</p>
+    </header>
+
+    <section aria-labelledby="why">
+      <h2 id="why">why</h2>
+      <p>Most size charts give a length. Few give a width, and a &ldquo;wide&rdquo; label means something different in every brand. If your feet are wide, you order two sizes and send one back. Toebox Scan compares your measured foot with the shoe before you order.</p>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">how it works</h2>
+      <ol>
+        <li><span class="num">1</span><div><b>Scan your feet</b><p>On an iPhone with LiDAR, the app measures each foot in 3D from four sides. On other iPhones, you stand on a sheet of A4 or US Letter paper. You can also type your sizes.</p></div></li>
+        <li><span class="num">2</span><div><b>Paste a shoe link</b><p>The app reads the size chart, the widths, the fit notes and the reviews on the webshop page.</p></div></li>
+        <li><span class="num">3</span><div><b>Read the advice</b><p>Each size and width gets a score from 0 to 100. You also see where the shoe is tight: toes, ball, instep or heel.</p></div></li>
+        <li><span class="num">4</span><div><b>Say how it fits</b><p>After you wear the shoe, tell the app if it fits. The next advice for you changes by up to 6&nbsp;mm in length and 5&nbsp;mm in width.</p></div></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="details">
+      <h2 id="details">details</h2>
+      <ul>
+        <li><i class="mark square" aria-hidden="true"></i><div><b>Measured width wins</b><p>Some reviews measure the inside of a shoe. Give the app that page, and it uses the measured toe box width before the width label of the brand.</p></div></li>
+        <li><i class="mark circle" aria-hidden="true"></i><div><b>Toe room per shoe type</b><p>A running shoe gets about 4&nbsp;mm more toe room than an everyday shoe. Choose a snug, normal or roomy fit in the settings.</p></div></li>
+        <li><i class="mark triangle" aria-hidden="true"></i><div><b>Children grow</b><p>For a child under 7 the app adds 5&nbsp;mm for growth, and 3&nbsp;mm from 7 to 12. It reminds you to measure again after 3 or 4 months.</p></div></li>
+        <li><i class="mark half" aria-hidden="true"></i><div><b>Correct the shop</b><p>If the page does not give the size system or the width, the app asks you. Your corrections stay with that shoe.</p></div></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="privacy">
+      <h2 id="privacy">privacy</h2>
+      <p>Your foot sizes, scans and checked shoes stay on your iPhone. The app has no account and does not track you.</p>
+      <p>If you turn on iCloud sync, the app stores your data in your own iCloud account. If you share a person with a partner, that partner can see and change that person.</p>
+      <p>If you add your own Claude API key, the app sends the shoe page and the product photos to Anthropic to read the sizes. It does not send your foot sizes. The key stays in the iPhone Keychain.</p>
+      <p>The camera images of a scan are used only to measure, and the app does not keep them.</p>
+    </section>
+
+    <section aria-labelledby="accuracy">
+      <h2 id="accuracy">accuracy</h2>
+      <p>The measurement is not yet calibrated with many real feet. During testing, check your first scan with a ruler.</p>
+    </section>
+
+    <footer>&copy; 2026 Cas van der Hoven</footer>
+  </main>
+
+  <div class="art" aria-hidden="true">
+    <div class="top">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+        <!-- A foot seen from above, toes up, with width and length lines. -->
+        <path d="M50 14 C64 14 70 26 70 40 C70 54 64 62 62 74 C60 84 56 90 50 90 C44 90 40 84 38 74 C36 62 30 54 30 40 C30 26 36 14 50 14 Z" fill="var(--paper)"/>
+        <g class="scan"><rect x="20" y="10" width="60" height="2" fill="var(--yellow)"/></g>
+        <rect x="26" y="42" width="48" height="1.6" fill="var(--ink)"/>
+        <rect x="26" y="38" width="1.6" height="9.6" fill="var(--ink)"/>
+        <rect x="72.4" y="38" width="1.6" height="9.6" fill="var(--ink)"/>
+        <rect x="80" y="14" width="1.6" height="76" fill="var(--ink)"/>
+      </svg>
+    </div>
+    <div class="bottom">
+      <div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+          <path d="M15 75 A35 35 0 0 1 85 75 Z" fill="var(--red)"/>
+          <rect x="0" y="75" width="100" height="4" fill="var(--ink)"/>
+        </svg>
+      </div>
+      <div>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+          <polygon points="0,100 100,100 100,0" fill="var(--ink)"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
